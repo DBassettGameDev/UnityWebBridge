@@ -3,24 +3,27 @@
 <body>
   <canvas id="unity-canvas" tabindex="-1" style="width:960px; height:600px"></canvas>
   <br>
-  <button id="send" disabled>Complete a task</button>
-  <pre id="log"></pre>
+  <input id="web-input" placeholder="Type something" disabled>
+  <p id="message"></p>
 
-  <script src="game/Build/Web.loader.js"></script>
+  <script src="game/Build/UnityWebBridgeGame.loader.js"></script>
   <script>
+    const input = document.getElementById("web-input");
+
+    // Game to web
     window.addEventListener("unity-message", (e) => {
-      document.getElementById("log").textContent += e.detail + "\n";
+      document.getElementById("message").textContent = e.detail;
     });
 
     createUnityInstance(document.getElementById("unity-canvas"), {
-      dataUrl: "game/Build/Web.data",
-      frameworkUrl: "game/Build/Web.framework.js",
-      codeUrl: "game/Build/Web.wasm",
+      dataUrl: "game/Build/UnityWebBridgeGame.data",
+      frameworkUrl: "game/Build/UnityWebBridgeGame.framework.js",
+      codeUrl: "game/Build/UnityWebBridgeGame.wasm",
     }).then((unity) => {
-      const button = document.getElementById("send");
-      button.disabled = false;
-      button.onclick = () =>
-        unity.SendMessage("WebBridge", "ReceiveFromWeb", "task completed");
+      input.disabled = false;
+
+      // Web → game
+      input.oninput = () => unity.SendMessage("WebBridge", "SetText", input.value);
     }).catch(console.error);
   </script>
 </body>
