@@ -6,16 +6,16 @@
   <button id="send" disabled>Complete a task</button>
   <pre id="log"></pre>
 
-  <script src="game/Build/game.loader.js"></script>
+  <script src="game/Build/Web.loader.js"></script>
   <script>
     window.addEventListener("unity-message", (e) => {
       document.getElementById("log").textContent += e.detail + "\n";
     });
 
     createUnityInstance(document.getElementById("unity-canvas"), {
-      dataUrl: "game/Build/game.data",
-      frameworkUrl: "game/Build/game.framework.js",
-      codeUrl: "game/Build/game.wasm",
+      dataUrl: "game/Build/Web.data",
+      frameworkUrl: "game/Build/Web.framework.js",
+      codeUrl: "game/Build/Web.wasm",
     }).then((unity) => {
       const button = document.getElementById("send");
       button.disabled = false;
