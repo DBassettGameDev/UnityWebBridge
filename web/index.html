@@ -15,7 +15,7 @@
   <input id="size-input" type="range" min="20" max="100" value="40" disabled>
   <p id="message"></p>
 
-  <script src="game/Build/Web.loader.js"></script>
+  <script src="game/Build/UnityWebBridgeGame.loader.js"></script>
   <script>
     const textInput = document.getElementById("text-input");
     const sizeInput = document.getElementById("size-input");
@@ -31,9 +31,9 @@
     });
 
     createUnityInstance(document.getElementById("unity-canvas"), {
-      dataUrl: "game/Build/Web.data",
-      frameworkUrl: "game/Build/Web.framework.js",
-      codeUrl: "game/Build/Web.wasm",
+      dataUrl: "game/Build/UnityWebBridgeGame.data",
+      frameworkUrl: "game/Build/UnityWebBridgeGame.framework.js",
+      codeUrl: "game/Build/UnityWebBridgeGame.wasm",
     }).then((unity) => {
       // Web -> game
       function sendToGame(method, data) {
