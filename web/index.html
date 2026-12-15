@@ -1,29 +1,54 @@
 <!DOCTYPE html>
 <html>
+<head>
+  <style>
+    body { font-family: sans-serif; margin: 20px; }
+    #unity-canvas { width: 960px; height: 600px; }
+    #text-input { width: 300px; padding: 8px; font-size: 16px; }
+    #message { font-size: 18px; }
+  </style>
+</head>
 <body>
-  <canvas id="unity-canvas" tabindex="-1" style="width:960px; height:600px"></canvas>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
   <br>
-  <input id="web-input" placeholder="Type something" disabled>
+  <input id="text-input" placeholder="Type something" disabled>
+  <input id="size-input" type="range" min="20" max="100" value="40" disabled>
   <p id="message"></p>
 
-  <script src="game/Build/UnityWebBridgeGame.loader.js"></script>
+  <script src="game/Build/Web.loader.js"></script>
   <script>
-    const input = document.getElementById("web-input");
+    const textInput = document.getElementById("text-input");
+    const sizeInput = document.getElementById("size-input");
 
-    // Game to web
+    // Game -> web
     window.addEventListener("unity-message", (e) => {
-      document.getElementById("message").textContent = e.detail;
+      const data = JSON.parse(e.detail);
+
+      if (data.type === "buttonClicked") {
+        document.getElementById("message").textContent = `${data.text} (clicks: ${data.number})`;
+      }
+      // Add more message types here
     });
 
     createUnityInstance(document.getElementById("unity-canvas"), {
-      dataUrl: "game/Build/UnityWebBridgeGame.data",
-      frameworkUrl: "game/Build/UnityWebBridgeGame.framework.js",
-      codeUrl: "game/Build/UnityWebBridgeGame.wasm",
+      dataUrl: "game/Build/Web.data",
+      frameworkUrl: "game/Build/Web.framework.js",
+      codeUrl: "game/Build/Web.wasm",
     }).then((unity) => {
-      input.disabled = false;
+      // Web -> game
+      function sendToGame(method, data) {
+        unity.SendMessage("WebBridge", method, JSON.stringify(data));
+      }
 
-      // Web → game
-      input.oninput = () => unity.SendMessage("WebBridge", "SetText", input.value);
+      function updateText() {
+        sendToGame("SetText", { text: textInput.value, size: Number(sizeInput.value) });
+      }
+
+      textInput.oninput = updateText;
+      sizeInput.oninput = updateText;
+      textInput.disabled = false;
+      sizeInput.disabled = false;
+      // Add more controls down here
     }).catch(console.error);
   </script>
 </body>
